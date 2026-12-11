@@ -1,0 +1,15 @@
+streamlit
+python-dotenv
+requests
+aiosqlite
+langchain-core
+langchain-community
+langchain-google-genai
+langchain-mcp-adapters
+langgraph
+langgraph-checkpoint-sqlite
+mcp
+duckduckgo-search
+ddgs
+faiss-cpu
+pypdf

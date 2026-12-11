@@ -91,6 +91,7 @@ store.put(namespace, "10", {"data": "User keeps practical, clear, and direct eng
 search_tool = DuckDuckGoSearchResults(output_format="list")
 
 # Define MCP client
+import os
 import sys
 
 client = MultiServerMCPClient(
@@ -98,7 +99,7 @@ client = MultiServerMCPClient(
         "arith": {
             "transport": "stdio",
             "command": sys.executable,
-            "args": [r"C:\GraphBot\Mcp_server_calculator_tool.py"]
+            "args": [os.path.join(os.path.dirname(__file__), "Mcp_server_calculator_tool.py")],
         }
     }
 )
