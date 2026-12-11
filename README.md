@@ -47,27 +47,26 @@ Most prototype chatbots lose context on reload, cannot safely pause mid-executio
 ## System Architecture
 
 Streamlit executes user interactions synchronously, while `AsyncSqliteSaver`, `MultiServerMCPClient`, and async LangGraph nodes require an active `asyncio` event loop. To avoid event-loop conflicts across Streamlit reruns, the backend initializes a single daemon thread running a dedicated `asyncio` event loop (`_ASYNC_LOOP`) and schedules all graph coroutines onto it via `asyncio.run_coroutine_threadsafe`.
-
 ```mermaid
 flowchart TD
-    UI[Streamlit Frontend<br/>Thread Switcher • Streaming • HITL UI] --> Bridge[Background Async Event Loop Thread]
-    Bridge --> Graph[LangGraph Async StateGraph]
+    UI["Streamlit Frontend<br/>Thread Switcher, Streaming, HITL UI"] --> Bridge["Background Async Event Loop Thread"]
+    Bridge --> Graph["LangGraph Async StateGraph"]
 
-    Graph --> ChatNode[chat_node<br/>Gemini LLM + Retry Policy]
-    LTM[(Long-Term Store<br/>BaseStore Namespace)] -->|Injected into SystemMessage| ChatNode
-    SQLite[(SQLite Checkpointer<br/>chatbot.db)] <-->|Persist & Resume State| Graph
+    Graph --> ChatNode["chat_node<br/>Gemini LLM + Retry Policy"]
+    LTM[("Long-Term Store<br/>BaseStore Namespace")] -->|"Injected into SystemMessage"| ChatNode
+    Graph -->|"Save Checkpoint"| SQLite[("SQLite Checkpointer<br/>chatbot.db")]
+    SQLite -->|"Resume State"| Graph
 
-    ChatNode -->|tools_condition: Tool Call| ToolNode[ToolNode<br/>handle_tool_errors=True]
-    ChatNode -->|tools_condition: Final Reply| End([END])
+    ChatNode -->|"Tool Call"| ToolNode["ToolNode<br/>handle_tool_errors = True"]
+    ChatNode -->|"Final Reply"| Finish(["END"])
     ToolNode --> ChatNode
 
-    ToolNode --> Search[DuckDuckGo Search]
-    ToolNode --> RAG[FAISS RAG Tool<br/>ArtOfWar.pdf]
-    ToolNode --> Stock[Stock Tool<br/>Alpha Vantage + HITL interrupt]
-    ToolNode --> MCP[MCP Client<br/>stdio transport]
-    MCP --> CalcServer[MCP Calculator Server<br/>Mcp_server_calculator_tool.py]
+    ToolNode --> Search["DuckDuckGo Search"]
+    ToolNode --> RAG["FAISS RAG Tool<br/>ArtOfWar.pdf"]
+    ToolNode --> Stock["Stock Tool<br/>Alpha Vantage + HITL interrupt"]
+    ToolNode --> MCP["MCP Client<br/>stdio transport"]
+    MCP --> CalcServer["MCP Calculator Server<br/>Mcp_server_calculator_tool.py"]
 ```
-
 ---
 
 ## Example Prompts to Test on the Live App
